@@ -18,7 +18,6 @@ class Organization(Base):
         String(255),
         nullable=False,
         unique=True,
-
     )
 
     memberships = relationship(
