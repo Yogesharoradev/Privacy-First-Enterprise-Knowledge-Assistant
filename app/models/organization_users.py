@@ -1,6 +1,6 @@
 import uuid
 from app.db.base import Base
-from sqlalchemy import ForeignKey, String
+from sqlalchemy import ForeignKey, String , Index
 from sqlalchemy.orm import Mapped, mapped_column  , relationship
 from sqlalchemy import UniqueConstraint
 
@@ -15,6 +15,11 @@ class OrganizationUser(Base):
         "organization_id",
         name="uq_user_organization",
     ),
+    Index(
+    "ix_organization_users_org_status",
+    "organization_id",
+    "status",
+    )
 )
 
     id : Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)

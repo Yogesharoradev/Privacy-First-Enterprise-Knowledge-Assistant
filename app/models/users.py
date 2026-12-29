@@ -18,7 +18,7 @@ class User(Base):
         String(255),
         nullable=False,
         unique=True,
-        index=True,
+    
     )
 
     full_name: Mapped[str] = mapped_column(

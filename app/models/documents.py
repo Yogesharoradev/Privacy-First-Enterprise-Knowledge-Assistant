@@ -1,18 +1,12 @@
 import uuid
 from app.db.base import Base
-from enum import Enum
-from sqlalchemy import String  , ForeignKey  , ForeignKeyConstraint , Enum as SQLAlchemyEnum , Integer, Text, DateTime
+from app.models.enums import DocumentStatus
+from sqlalchemy import String  , ForeignKey  , ForeignKeyConstraint , Enum as SQLAlchemyEnum , Integer, Text, DateTime , CheckConstraint , Index
 from sqlalchemy.orm import mapped_column , Mapped , relationship
 from datetime import datetime , timezone
 
 
-class DocumentStatus(str, Enum):
-    UPLOADED = "UPLOADED"
-    PROCESSING = "PROCESSING"
-    READY = "READY"
-    FAILED = "FAILED"
-    DELETION_PENDING = "DELETION_PENDING"
-    DELETED = "DELETED"
+
 
 class Document(Base):
     __tablename__ = "documents"
@@ -25,6 +19,12 @@ class Document(Base):
             "organization_users.organization_id",
         ],
         name="fk_document_uploader_organization",
+    ),
+    CheckConstraint("retry_count >= 0", name="ck_documents_retry_count_non_negative"),
+    Index(
+    "ix_documents_organization_status",
+    "organization_id",
+    "status",
     ),
 )
 
@@ -68,5 +68,10 @@ class Document(Base):
 
     organization = relationship("Organization", back_populates="documents")
     user = relationship("User", back_populates="uploaded_documents")
+
+    chunks = relationship(
+    "DocumentChunk",
+    back_populates="document",
+    )
 
   
